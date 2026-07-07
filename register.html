@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登録する｜つなぎ手（Tsunagite）</title>
+  <meta name="description" content="企業・就労継続支援B型事業所の登録。運営（行政書士）が内容を確認し、マッチングをご案内します。">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🤝</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="register">
+  <header data-header></header>
+
+  <main id="main">
+    <section class="section section--tight section--alt">
+      <div class="container container--narrow center">
+        <span class="eyebrow">登録</span>
+        <h1 class="section-title" style="margin-bottom:var(--sp-2)">つなぎ手に登録する</h1>
+        <p class="section-lead">まずは無料で登録・ご相談いただけます。ご登録後、運営（行政書士 中浜大志）が内容を確認し、マッチングのご提案やお仕事のご案内をお送りします。</p>
+        <div class="tabs" data-reg-tabs role="tablist" aria-label="登録の種別" style="margin-top:var(--sp-4)">
+          <button id="tab-company" data-tab="company" role="tab" aria-selected="true" aria-controls="panel-company" tabindex="0">🏢 企業として登録</button>
+          <button id="tab-office" data-tab="office" role="tab" aria-selected="false" aria-controls="panel-office" tabindex="-1">🌿 事業所として登録</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="container container--narrow">
+        <!-- COMPANY -->
+        <div data-panel="company" id="panel-company" role="tabpanel" aria-labelledby="tab-company" tabindex="0">
+          <form id="company-form" class="form-card" novalidate>
+            <h2 class="form-section-title">企業情報</h2>
+            <div class="field">
+              <label for="c-name">会社名<span class="req">必須</span></label>
+              <input class="input" id="c-name" name="name" required placeholder="例）株式会社◯◯">
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="c-industry">業種<span class="opt">任意</span></label>
+                <input class="input" id="c-industry" name="industry" placeholder="例）食品製造・通販">
+              </div>
+              <div class="field">
+                <label for="c-area">所在エリア<span class="opt">任意</span></label>
+                <input class="input" id="c-area" name="area" placeholder="例）大阪府大阪市">
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="c-person">ご担当者名<span class="req">必須</span></label>
+                <input class="input" id="c-person" name="contactName" required placeholder="例）中村 悠士">
+              </div>
+              <div class="field">
+                <label for="c-contact">連絡先（メール／電話）<span class="req">必須</span></label>
+                <input class="input" id="c-contact" name="contact" required placeholder="例）info@example.co.jp / 06-0000-0000">
+              </div>
+            </div>
+            <div class="field">
+              <label for="c-needs">お願いしたい作業・ご相談内容<span class="opt">任意</span></label>
+              <textarea class="textarea" id="c-needs" name="needs" placeholder="どんな作業をお願いしたいか、数量や時期の目安などをお書きください。"></textarea>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn--primary btn--lg" type="submit">企業として登録する</button>
+              <a class="btn btn--ghost" href="post-job.html">先に仕事を投稿する →</a>
+            </div>
+          </form>
+        </div>
+
+        <!-- OFFICE -->
+        <div data-panel="office" id="panel-office" role="tabpanel" aria-labelledby="tab-office" tabindex="0" hidden>
+          <form id="office-form" class="form-card" novalidate>
+            <h2 class="form-section-title">事業所情報（就労継続支援B型）</h2>
+            <div class="field">
+              <label for="o-name">事業所名<span class="req">必須</span></label>
+              <input class="input" id="o-name" name="name" required placeholder="例）就労継続支援B型事業所 ◯◯">
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="o-area">所在エリア<span class="opt">任意</span></label>
+                <input class="input" id="o-area" name="area" placeholder="例）大阪府大阪市住之江区">
+              </div>
+              <div class="field">
+                <label for="o-capacity">定員・通所人数の目安<span class="opt">任意</span></label>
+                <input class="input" id="o-capacity" name="capacity" placeholder="例）定員20名／日々14〜18名">
+              </div>
+            </div>
+            <div class="field">
+              <label for="o-strengths">得意な作業・対応可能な作業<span class="opt">任意</span></label>
+              <input class="input" id="o-strengths" name="strengths" placeholder="カンマ区切り（例：コーヒー仕分け, 縫製, 検品）">
+              <p class="field__help">得意分野をキーワードで。合うお仕事のご案内に使います。</p>
+            </div>
+            <div class="field">
+              <label for="o-past">これまでの受注実績・強み<span class="opt">任意</span></label>
+              <textarea class="textarea" id="o-past" name="pastWork" placeholder="これまで受けてきた作業、設備、品質管理体制などをお書きください。"></textarea>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="o-person">ご担当者名<span class="req">必須</span></label>
+                <input class="input" id="o-person" name="contactName" required placeholder="例）田中 花子">
+              </div>
+              <div class="field">
+                <label for="o-contact">連絡先（メール／電話）<span class="req">必須</span></label>
+                <input class="input" id="o-contact" name="contact" required placeholder="例）office@example.jp / 06-0000-0000">
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn--primary btn--lg" type="submit">事業所として登録する</button>
+              <a class="btn btn--ghost" href="jobs.html">先にお仕事を見る →</a>
+            </div>
+          </form>
+        </div>
+
+        <p class="proto-note center" style="margin-top:var(--sp-4)">※ 初稿デモのため、ご入力内容はお使いのブラウザ内にのみ保存され、外部には送信されません。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer data-footer></footer>
+
+  <script src="js/seed.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>仕事を依頼する｜つなぎ手（Tsunagite）</title>
+  <meta name="description" content="就労継続支援B型事業所に依頼したいお仕事を投稿できます。軽作業からコーヒー・ネイル・水耕栽培まで。行政書士が契約・進行をサポートします。">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🤝</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="post-job">
+  <header data-header></header>
+
+  <main id="main">
+    <section class="section section--tight section--alt">
+      <div class="container container--narrow">
+        <span class="eyebrow">企業の方へ</span>
+        <h1 class="section-title" style="margin-bottom:var(--sp-2)">仕事を依頼する</h1>
+        <p class="section-lead">B型事業所にお願いしたいお仕事の内容をご記入ください。投稿内容は運営（行政書士 中浜大志）が確認し、強みの合う事業所とのマッチング・契約書面づくり・進行をサポートします。</p>
+        <div class="notice" style="margin-top:var(--sp-4)">
+          <strong>💡 はじめに</strong>：契約は企業と事業所（法人）の間で結ぶ<strong>業務委託・請負</strong>です。お支払いは事業所への<strong>委託費</strong>で、利用者への配分（工賃）は事業所が行います。作業の指揮・品質管理は事業所の職員が担います（利用者へ直接の指示は行いません）。
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="container container--narrow" data-post-wrap>
+        <form id="post-job-form" class="form-card" novalidate>
+          <h2 class="form-section-title">1. お仕事の内容</h2>
+          <div class="field">
+            <label for="pj-title">お仕事のタイトル<span class="req">必須</span></label>
+            <input class="input" id="pj-title" name="title" required placeholder="例）コーヒー生豆のハンドピック仕分け・パッキング">
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="pj-category">作業カテゴリ<span class="req">必須</span></label>
+              <select class="select" id="pj-category" name="category" required data-category-select>
+                <option value="">選択してください</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pj-style">働き方<span class="req">必須</span></label>
+              <select class="select" id="pj-style" name="workStyle" required>
+                <option value="施設内作業">施設内作業（事業所内で作業）</option>
+                <option value="施設外就労">施設外就労（企業先へ出向く）</option>
+                <option value="在宅・持ち帰り">在宅・持ち帰り</option>
+                <option value="どちらも相談可">どちらも相談可</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pj-desc">作業内容の詳細<span class="req">必須</span></label>
+            <textarea class="textarea" id="pj-desc" name="description" required placeholder="どんな作業を、どのように進めるのかを具体的にお書きください。支給する資材・完成品の受け渡し方法などもあると、事業所が判断しやすくなります。"></textarea>
+          </div>
+          <div class="field">
+            <label for="pj-tags">タグ<span class="opt">任意</span></label>
+            <input class="input" id="pj-tags" name="tags" placeholder="カンマ区切り（例：封入, 検品, 継続案件）">
+            <p class="field__help">お仕事の特徴をキーワードで。検索や絞り込みに使われます。</p>
+          </div>
+
+          <h2 class="form-section-title" style="margin-top:var(--sp-6)">2. 数量・条件</h2>
+          <div class="field-grid">
+            <div class="field">
+              <label for="pj-volume">作業ボリューム<span class="opt">任意</span></label>
+              <input class="input" id="pj-volume" name="volume" placeholder="例）月8,000〜12,000セット">
+            </div>
+            <div class="field">
+              <label for="pj-area">エリア<span class="req">必須</span></label>
+              <input class="input" id="pj-area" name="area" required placeholder="例）大阪府大阪市 ／ 全国・オンライン">
+            </div>
+          </div>
+          <div class="field">
+            <label for="pj-wage">工賃・費用の考え方<span class="opt">任意</span></label>
+            <input class="input" id="pj-wage" name="wageModel" placeholder="例）出来高（1セット8円）／時間単価 など">
+            <p class="field__help">事業所へお支払いする委託費の考え方です。「安く買い叩く」設定ではなく、品質・技能に見合う適正な条件でのご提案をお願いします。</p>
+          </div>
+          <div class="field">
+            <label for="pj-budget">発注規模の目安<span class="opt">任意</span></label>
+            <input class="input" id="pj-budget" name="budgetNote" placeholder="例）委託費は月11万〜16万円程度を想定">
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="pj-deadline">募集期限・希望時期<span class="opt">任意</span></label>
+              <input class="input" id="pj-deadline" name="deadline" placeholder="例）随時 ／ 2026年8月末まで">
+            </div>
+            <div class="field">
+              <label for="pj-req">事業所に求めること<span class="opt">任意</span></label>
+              <input class="input" id="pj-req" name="requirements" placeholder="例）10名程度で並行作業できる体制、検品のダブルチェック">
+            </div>
+          </div>
+          <div class="field">
+            <label for="pj-appeal">このお仕事の魅力<span class="opt">任意</span></label>
+            <textarea class="textarea" id="pj-appeal" name="appeal" placeholder="やりがい・継続性・技能が活きる点など。事業所が「受けたい」と感じるポイントをお書きください。" style="min-height:90px"></textarea>
+          </div>
+
+          <h2 class="form-section-title" style="margin-top:var(--sp-6)">3. 貴社・ご担当者</h2>
+          <div class="field-grid">
+            <div class="field">
+              <label for="pj-company">会社名<span class="req">必須</span></label>
+              <input class="input" id="pj-company" name="companyName" required placeholder="例）株式会社◯◯">
+            </div>
+            <div class="field">
+              <label for="pj-industry">業種<span class="opt">任意</span></label>
+              <input class="input" id="pj-industry" name="industry" placeholder="例）食品製造・通販">
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="pj-contactname">ご担当者名<span class="opt">任意</span></label>
+              <input class="input" id="pj-contactname" name="contactName" placeholder="例）中村 悠士">
+            </div>
+            <div class="field">
+              <label for="pj-contact">連絡先（メール／電話）<span class="opt">任意</span></label>
+              <input class="input" id="pj-contact" name="contact" placeholder="例）info@example.co.jp / 06-0000-0000">
+            </div>
+          </div>
+
+          <div class="notice notice--warn" style="margin-bottom:var(--sp-5)">
+            投稿後、運営が内容を確認し、適した事業所へおつなぎします。掲載前に表現のご相談をさせていただく場合があります。
+          </div>
+          <div class="btn-row">
+            <button class="btn btn--primary btn--lg" type="submit">この内容で依頼する</button>
+            <a class="btn btn--ghost" href="index.html">キャンセル</a>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer data-footer></footer>
+
+  <script src="js/seed.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

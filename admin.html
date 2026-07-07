@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>運営ダッシュボード｜つなぎ手（Tsunagite）</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🤝</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="admin">
+  <header data-header></header>
+
+  <main id="main">
+    <section class="section section--tight section--alt">
+      <div class="container">
+        <span class="eyebrow">運営（行政書士 中浜大志）専用</span>
+        <h1 class="section-title" style="margin-bottom:var(--sp-2)">運営ダッシュボード</h1>
+        <p class="section-lead">案件・応募・登録を横断で管理し、マッチングの進行と仲介料を記録します。応募や案件のステータスはこの画面から更新できます。</p>
+        <div class="notice notice--warn" style="margin-top:var(--sp-4)">
+          <strong>デモ版</strong>：本番ではログイン認証を設けます。仲介料は「マッチング成立1件あたり ¥50,000（仮）」で自動計算しています（料金体系は要検討）。
+        </div>
+      </div>
+    </section>
+
+    <!-- KPIs -->
+    <section class="section section--tight">
+      <div class="container">
+        <div class="kpi-grid">
+          <div class="stat"><div class="stat__num" data-kpi="jobs">–</div><div class="stat__label">総案件数</div></div>
+          <div class="stat"><div class="stat__num" data-kpi="open">–</div><div class="stat__label">募集中</div></div>
+          <div class="stat"><div class="stat__num" data-kpi="apps">–</div><div class="stat__label">応募・問い合わせ</div></div>
+          <div class="stat"><div class="stat__num" data-kpi="done">–</div><div class="stat__label">マッチング成立</div></div>
+          <div class="stat"><div class="stat__num" data-kpi="offices">–</div><div class="stat__label">連携事業所</div></div>
+          <div class="stat" style="background:var(--c-primary);color:#fff"><div class="stat__num" data-kpi="fee" style="color:#fff">–</div><div class="stat__label" style="color:rgba(255,255,255,.85)">想定仲介料（累計）</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Applications -->
+    <section class="section section--tight">
+      <div class="container">
+        <h2 style="font-size:var(--fs-lg)">📥 応募・問い合わせの進行管理</h2>
+        <p class="muted" style="font-size:var(--fs-sm)">事業所からの応募・問い合わせ。ステータスを進めて、企業への連携〜成立まで管理します。</p>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>受信</th><th>事業所／担当</th><th>案件・企業</th><th>種別</th><th>連絡先・メッセージ</th><th>ステータス</th></tr></thead>
+            <tbody data-admin-apps></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Jobs -->
+    <section class="section section--tight">
+      <div class="container">
+        <h2 style="font-size:var(--fs-lg)">🗂️ 案件一覧</h2>
+        <p class="muted" style="font-size:var(--fs-sm)">掲載中の案件と応募数。ステータス（募集中／調整中／成立）を更新できます。成立にすると仲介料に計上されます。</p>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>案件</th><th>企業</th><th>エリア</th><th>応募</th><th>ステータス</th></tr></thead>
+            <tbody data-admin-jobs></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Registrations -->
+    <section class="section section--tight">
+      <div class="container">
+        <h2 style="font-size:var(--fs-lg)">👥 登録一覧（企業・事業所）</h2>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>区分</th><th>名称</th><th>業種／エリア</th><th>担当</th></tr></thead>
+            <tbody data-admin-regs></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="container">
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:var(--sp-4);flex-wrap:wrap">
+          <div>
+            <strong>デモデータの初期化</strong>
+            <p class="muted" style="font-size:var(--fs-sm);margin:.2rem 0 0">投稿・応募・登録を初期状態に戻します。動作確認用です。</p>
+          </div>
+          <button class="btn btn--ghost" data-admin-reset>デモデータを初期化</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer data-footer></footer>
+
+  <script src="js/seed.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

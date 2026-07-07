@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>お仕事をさがす｜つなぎ手（Tsunagite）</title>
+  <meta name="description" content="就労継続支援B型事業所が受注できるお仕事の一覧。軽作業・コーヒー豆の仕分け・ネイルチップ制作・水耕栽培・縫製・データ入力など、カテゴリやエリアで絞り込めます。">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🤝</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="jobs">
+  <header data-header></header>
+
+  <main id="main">
+    <section class="section section--tight section--alt">
+      <div class="container">
+        <span class="eyebrow">お仕事をさがす</span>
+        <h1 class="section-title" style="margin-bottom:var(--sp-2)">受注できるお仕事の一覧</h1>
+        <p class="section-lead" style="max-width:720px">気になるお仕事はカードをクリックすると詳細が開きます。応募・お問い合わせは、運営（行政書士 中浜大志）があいだに立って企業へおつなぎします。事業所の得意分野に合うお仕事をお探しください。</p>
+      </div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="container stack">
+        <div class="filterbar">
+          <div class="field search" style="flex:1 1 260px">
+            <label class="sr-only" for="job-search">キーワードで探す</label>
+            <input class="input" id="job-search" type="search" placeholder="🔍 キーワード（例：コーヒー、縫製、在宅）" data-filter-search>
+          </div>
+          <div class="field">
+            <label class="sr-only" for="filter-area">エリア</label>
+            <select class="select" id="filter-area" data-filter-area></select>
+          </div>
+          <div class="field">
+            <label class="sr-only" for="filter-style">働き方</label>
+            <select class="select" id="filter-style" data-filter-style>
+              <option value="all">働き方すべて</option>
+              <option value="施設内作業">施設内作業</option>
+              <option value="施設外就労">施設外就労</option>
+              <option value="在宅・持ち帰り">在宅・持ち帰り</option>
+              <option value="どちらも相談可">どちらも相談可</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="cat-scroller" data-cat-pills></div>
+
+        <p class="result-count" data-result-count>読み込み中…</p>
+
+        <div class="grid grid-3" data-job-list></div>
+      </div>
+    </section>
+
+    <section class="section section--tight section--alt">
+      <div class="container container--narrow center">
+        <h2 style="font-size:var(--fs-lg)">受けたいお仕事が見つかりませんか？</h2>
+        <p class="muted">事業所として登録いただくと、得意分野に合う新着のお仕事を運営からご案内します。</p>
+        <a class="btn btn--primary" href="register.html?as=office">事業所として登録する</a>
+      </div>
+    </section>
+  </main>
+
+  <footer data-footer></footer>
+
+  <script src="js/seed.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
