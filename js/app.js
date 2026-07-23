@@ -32,20 +32,31 @@
     return '🧰';
   }
 
-  /* ---------- stars (★評価) ---------- */
-  function starsHtml(avg, count, large) {
-    if (avg == null) {
-      return '<span class="stars' + (large ? ' stars--lg' : '') + '"><span class="stars__count">口コミはまだありません</span></span>';
+  /* ---------- stars (★評価) ----------
+   * opts: { large, showCount, showNum, singleLabel }
+   * singleLabel=true は「1社ぶんの評価」用（"◯件の口コミ"と読み上げない）。
+   */
+  function starsHtml(avg, count, opts) {
+    opts = opts || {};
+    var cls = 'stars' + (opts.large ? ' stars--lg' : '');
+    if (avg == null || isNaN(avg)) {
+      return '<span class="' + cls + '"><span class="stars__count">口コミはまだありません</span></span>';
     }
+    avg = Math.max(0, Math.min(5, avg));
     var full = Math.round(avg);
     var glyphs = '';
     for (var i = 1; i <= 5; i++) {
       glyphs += i <= full ? '★' : '<span class="dim">★</span>';
     }
-    return '<span class="stars' + (large ? ' stars--lg' : '') + '" role="img" aria-label="5点満点中' + avg + '点（' + count + '件の口コミ）">' +
+    var showCount = opts.showCount !== false && count != null;
+    var showNum = opts.showNum !== false;
+    var label = opts.singleLabel
+      ? 'この企業の評価：5点満点中' + avg.toFixed(1) + '点'
+      : '5点満点中' + avg.toFixed(1) + '点' + (count != null ? '（' + count + '件の口コミ）' : '');
+    return '<span class="' + cls + '" role="img" aria-label="' + label + '">' +
       '<span class="stars__glyphs" aria-hidden="true">' + glyphs + '</span>' +
-      '<span class="stars__num">' + avg.toFixed(1) + '</span>' +
-      '<span class="stars__count">(' + count + '件)</span></span>';
+      (showNum ? '<span class="stars__num">' + avg.toFixed(1) + '</span>' : '') +
+      (showCount ? '<span class="stars__count">(' + count + '件)</span>' : '') + '</span>';
   }
 
   /* ---------- category ⇔ office matching (診断・関連表示用の簡易キーワード対応) ---------- */
@@ -64,6 +75,8 @@
   function officesForCategory(catName) {
     var kws = CATEGORY_KEYWORDS[catName] || [catName];
     return store.getOffices().filter(function (o) {
+      // 明示カテゴリタグがあればそれで判定（誤マッチ防止）。無い場合のみキーワード推測にフォールバック。
+      if (o.categories && o.categories.length) return o.categories.indexOf(catName) !== -1;
       var hay = [(o.strengths || []).join(' '), (o.equipment || []).join(' '), o.pastWork || ''].join(' ');
       return kws.some(function (k) { return hay.indexOf(k) !== -1; });
     });
@@ -352,7 +365,8 @@
 
     var areaSel = document.querySelector('[data-office-area]');
     if (areaSel) {
-      var areas = uniq(offices.map(function (o) { return (o.area || '').split('府')[0].split('県')[0] + (/(府|県)/.test(o.area || '') ? (o.area.indexOf('府') !== -1 ? '府' : '県') : ''); }));
+      // 都道府県までを抽出（東京都・北海道にも対応）
+      var areas = uniq(offices.map(function (o) { var m = (o.area || '').match(/^.+?[都道府県]/); return m ? m[0] : (o.area || ''); }));
       areaSel.innerHTML = '<option value="all">エリアすべて</option>' +
         areas.map(function (a) { return '<option value="' + esc(a) + '">' + esc(a) + '</option>'; }).join('');
       areaSel.addEventListener('change', function () { officeState.area = areaSel.value; renderOfficeList(); });
@@ -432,7 +446,7 @@
       '<div class="stack">' +
         '<div style="display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap">' +
           '<span style="font-size:2rem" aria-hidden="true">' + officeIcon(o) + '</span>' +
-          starsHtml(rating && rating.avg, rating && rating.count, true) +
+          starsHtml(rating && rating.avg, rating && rating.count, { large: true }) +
         '</div>' +
         '<p class="muted" style="margin:0">' + esc(o.area || '') + '｜' + esc(o.capacity || '') + '</p>' +
         '<dl class="detail-list">' +
@@ -440,11 +454,12 @@
           row('設備・環境', (o.equipment || []).join('、')) +
           row('受注実績', o.pastWork) +
           row('メンバーの雰囲気', o.users) +
-          row('希望単価の目安', o.desiredPrice) +
+          row('ご希望の委託規模（目安）', o.desiredPrice) +
         '</dl>' +
+        '<p class="proto-note">※ 掲載の金額はデモ用の想定値です（相場・工賃を示すものではありません）。単価は品質・技能に応じて個別に協議します。</p>' +
         '<hr class="divider">' +
         '<h3 style="font-size:var(--fs-md)">💬 企業からの口コミ</h3>' +
-        '<p class="review-note">口コミは、実際に取引した企業から寄せられた内容を運営（行政書士 中浜大志）が確認したうえで掲載しています。</p>' +
+        '<p class="review-note"><strong>※ デモ表示：以下はサンプルの口コミ（架空）です。</strong> 実運用では、取引した企業の声を運営（行政書士 中浜大志）が確認のうえ掲載します。</p>' +
         '<div>' + reviewList + '</div>' +
         '<div class="btn-row"><button class="btn btn--ghost btn--sm" type="button" data-open-review>✏️ 口コミを書く（取引済みの企業の方）</button></div>' +
         '<div data-review-form-slot></div>' +
@@ -473,7 +488,7 @@
       ? '<div class="review__reply"><strong>事業所からの返信:</strong> ' + esc(r.reply) + '</div>'
       : '';
     return '<div class="review">' +
-      '<div class="review__head">' + starsHtml(Number(r.rating), 1).replace(/\(1件\)/, '') +
+      '<div class="review__head">' + starsHtml(Number(r.rating), null, { showCount: false, singleLabel: true }) +
         '<span class="review__company">' + esc(r.companyName) + '</span>' +
         '<span class="review__meta">' + esc(r.workType || '') + (r.date ? '｜' + esc(r.date) : '') + '</span></div>' +
       (r.title ? '<p class="review__title">' + esc(r.title) + '</p>' : '') +
@@ -520,8 +535,14 @@
         date: new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0')
       });
       if (!saved) { ui.toast('保存に失敗しました。もう一度お試しください。', 'error'); return; }
-      slot.innerHTML = '<div class="notice">口コミを受け付けました。<strong>運営の確認後に掲載</strong>されます。ありがとうございました。</div>';
+      slot.innerHTML = '<div class="notice" role="status" tabindex="-1">口コミを受け付けました。<strong>運営の確認後に掲載</strong>されます。ありがとうございました。</div>';
+      var done = slot.querySelector('.notice');
+      if (done) done.focus();
+      ui.toast('口コミを送信しました。運営の確認後に掲載されます。', 'success');
     });
+    // 出現したフォームの先頭へフォーカスを送る
+    var firstField = document.getElementById('rv-company');
+    if (firstField) setTimeout(function () { firstField.focus(); }, 40);
   }
 
   function inquiryFormHtml(o) {
@@ -579,11 +600,18 @@
     var tabs = document.querySelector('[data-diag-tabs]');
     var current = ui.getParam('as') === 'office' ? 'office' : 'company';
 
+    // 各ステップ描画後に見出しへフォーカスを移し、SRに読み上げさせ・画面もそこへ寄せる
+    function focusStepHeading() {
+      var h = host.querySelector('h2');
+      if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+      try { host.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { host.scrollIntoView(); }
+    }
+
     function selectFlow(key) {
       current = key;
       if (tabs) {
         [].slice.call(tabs.querySelectorAll('button')).forEach(function (b) {
-          b.setAttribute('aria-selected', b.getAttribute('data-flow') === key ? 'true' : 'false');
+          b.setAttribute('aria-pressed', b.getAttribute('data-flow') === key ? 'true' : 'false');
         });
       }
       startFlow();
@@ -630,6 +658,7 @@
       });
       var back = host.querySelector('[data-back]');
       if (back) back.addEventListener('click', function () { renderQuestion(idx - 1); });
+      focusStepHeading();
     }
 
     function renderResult() {
@@ -662,7 +691,7 @@
           }
         }
         return '<div class="diag-result__cat"><span class="ico" aria-hidden="true">' + catIcon(c) + '</span>' +
-          '<div><div class="diag-result__rank">おすすめ' + (i + 1) + '</div><strong>' + esc(c) + '</strong>' +
+          '<div><div class="diag-result__rank">おすすめ' + (i + 1) + '</div><h3 style="margin:0;font-size:var(--fs-md)">' + esc(c) + '</h3>' +
           '<p style="margin:.2rem 0 0;font-size:var(--fs-sm);color:var(--c-muted)">' + esc(info.examples || '') + '</p>' + extra + '</div></div>';
       }).join('') : '<p class="muted">回答からは特定の分野に絞り込めませんでした。運営が直接ご相談を伺います。</p>';
 
@@ -673,6 +702,7 @@
       host.innerHTML = '' +
         '<div class="diag stack">' +
           '<span class="eyebrow">診断結果</span>' +
+          '<h2 class="section-title" style="font-size:var(--fs-xl);margin:0">あなたにおすすめの分野</h2>' +
           '<p class="lead">' + esc(flow.resultLead) + '</p>' +
           '<div class="stack">' + catCards + '</div>' +
           '<div class="btn-row">' + ctas + '</div>' +
@@ -680,9 +710,40 @@
           '<p class="proto-note">※ この診断は目安です。実際のマッチングは運営（行政書士）が体制・条件を確認したうえでご提案します。</p>' +
         '</div>';
       host.querySelector('[data-restart]').addEventListener('click', startFlow);
+      focusStepHeading();
     }
 
     selectFlow(current);
+  }
+
+  /* ==================================================== CONTACT (登録前の相談) */
+  function initContact() {
+    var form = document.getElementById('contact-form');
+    if (!form) return;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!requireFields(form, ['name', 'contact'])) { ui.toast('未入力の必須項目があります', 'error'); return; }
+      var f = form.elements;
+      var saved = store.addApplication({
+        type: '一般相談',
+        role: f.role.value,
+        companyName: f.org.value.trim(),
+        person: f.name.value.trim(),
+        contact: f.contact.value.trim(),
+        message: f.message.value.trim()
+      });
+      if (!saved) { ui.toast('保存に失敗しました。ブラウザの設定をご確認のうえ、もう一度お試しください。', 'error'); return; }
+      var wrap = document.querySelector('[data-contact-wrap]');
+      if (wrap) {
+        wrap.innerHTML = '<div class="form-card center stack"><div class="empty__ico" aria-hidden="true">✅</div>' +
+          '<h2>ご相談を受け付けました</h2>' +
+          '<p class="lead">運営（行政書士 中浜大志）が内容を確認し、折り返しご連絡します。ありがとうございました。</p>' +
+          '<div class="btn-row" style="justify-content:center"><a class="btn btn--primary" href="jobs.html">お仕事を見る</a>' +
+          '<a class="btn btn--ghost" href="offices.html">事業所を見る</a></div>' +
+          '<p class="proto-note">※ 初稿デモのため、この内容はお使いのブラウザ内にのみ保存されます。</p></div>';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
   }
 
   /* ==================================================== POST JOB */
@@ -898,14 +959,18 @@
         appHost.innerHTML = '<tr><td colspan="6" class="muted">まだ応募・問い合わせはありません。</td></tr>';
       } else {
         appHost.innerHTML = apps.map(function (a) {
-          var isInquiry = a.type === '事業所相談';
-          // 応募=事業所→企業案件 / 相談=企業→事業所 で送信者・宛先が逆になる
-          var fromCell = isInquiry
-            ? '<strong>' + esc(a.companyName) + '</strong><br><span class="muted">' + esc(a.person) + '（企業）</span>'
-            : '<strong>' + esc(a.officeName) + '</strong><br><span class="muted">' + esc(a.person) + '（事業所）</span>';
-          var targetCell = isInquiry
-            ? '相談先: ' + esc(a.officeName) + (a.trial ? '<br><span class="chip">トライアル希望</span>' : '')
-            : esc(a.jobTitle) + '<br><span class="muted" style="font-size:var(--fs-xs)">' + esc(a.companyName) + '</span>';
+          // 種別で送信者・宛先が変わる: 応募=事業所→案件 / 事業所相談=企業→事業所 / 一般相談=（企業等）→運営
+          var fromCell, targetCell;
+          if (a.type === '事業所相談') {
+            fromCell = '<strong>' + esc(a.companyName || '（企業）') + '</strong><br><span class="muted">' + esc(a.person) + '（企業）</span>';
+            targetCell = '相談先: ' + esc(a.officeName) + (a.trial ? '<br><span class="chip">トライアル希望</span>' : '');
+          } else if (a.type === '一般相談') {
+            fromCell = '<strong>' + esc(a.companyName || a.person) + '</strong><br><span class="muted">' + esc(a.person) + '（' + esc(a.role || 'お問い合わせ') + '）</span>';
+            targetCell = '<span class="muted">運営への相談（登録前）</span>';
+          } else {
+            fromCell = '<strong>' + esc(a.officeName) + '</strong><br><span class="muted">' + esc(a.person) + '（事業所）</span>';
+            targetCell = esc(a.jobTitle) + '<br><span class="muted" style="font-size:var(--fs-xs)">' + esc(a.companyName) + '</span>';
+          }
           return '<tr>' +
             '<td>' + esc(ui.formatDate(a.createdAt)) + '<br><span class="muted" style="font-size:var(--fs-xs)">' + esc(ui.relTime(a.createdAt)) + '</span></td>' +
             '<td>' + fromCell + '</td>' +
@@ -965,14 +1030,28 @@
             '<td>' + esc(r.companyName) + '</td>' +
             '<td>' + '★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 0))) + '</td>' +
             '<td>' + (r.title ? '<strong>' + esc(r.title) + '</strong><br>' : '') +
-              '<span style="font-size:var(--fs-xs)">' + esc((r.body || '').slice(0, 80)) + ((r.body || '').length > 80 ? '…' : '') + '</span></td>' +
-            '<td>' + reviewStatusSelect(r) + '</td>' +
+              '<span style="font-size:var(--fs-xs)">' + esc((r.body || '').slice(0, 80)) + ((r.body || '').length > 80 ? '…' : '') + '</span>' +
+              (r.reply ? '<br><span style="font-size:var(--fs-xs)" class="muted">↳ 返信: ' + esc(r.reply.slice(0, 60)) + (r.reply.length > 60 ? '…' : '') + '</span>' : '') + '</td>' +
+            '<td>' + reviewStatusSelect(r) +
+              '<br><button class="btn btn--ghost btn--sm" type="button" data-review-reply="' + esc(r.id) + '" style="margin-top:.4rem">' + (r.reply ? '返信を編集' : '事業所返信を追加') + '</button></td>' +
             '</tr>';
         }).join('');
         revHost.querySelectorAll('select[data-review-status]').forEach(function (sel) {
           sel.addEventListener('change', function () {
             store.updateReview(sel.getAttribute('data-review-status'), { status: sel.value });
             ui.toast('口コミのステータスを更新しました', 'success');
+            renderAdmin();
+          });
+        });
+        // 事業所の反論・釈明を運営が代理入力（福祉領域の公平性＝反論権の担保）
+        revHost.querySelectorAll('button[data-review-reply]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-review-reply');
+            var cur = (store.getReviews().filter(function (x) { return x.id === id; })[0] || {}).reply || '';
+            var val = window.prompt('事業所からの返信を入力してください（口コミの下に掲載されます。空にすると削除します）。', cur);
+            if (val === null) return;
+            store.updateReview(id, { reply: val.trim() });
+            ui.toast('事業所の返信を保存しました', 'success');
             renderAdmin();
           });
         });
@@ -1127,6 +1206,7 @@
     jobs: initJobs,
     offices: initOffices,
     shindan: initShindan,
+    contact: initContact,
     'post-job': initPostJob,
     register: initRegister,
     guide: initGuide,

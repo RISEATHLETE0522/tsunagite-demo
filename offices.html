@@ -26,7 +26,7 @@
     <section class="section section--tight">
       <div class="container stack">
         <div class="filterbar">
-          <div class="field search" style="flex:1 1 260px">
+          <div class="field search">
             <label class="sr-only" for="office-search">キーワードで探す</label>
             <input class="input" id="office-search" type="search" placeholder="🔍 キーワード（例：コーヒー、縫製、検品）" data-office-search>
           </div>
@@ -36,11 +36,12 @@
           </div>
         </div>
 
-        <p class="result-count" data-office-count>読み込み中…</p>
+        <h2 class="sr-only">事業所一覧</h2>
+        <p class="result-count" data-office-count role="status" aria-live="polite" aria-atomic="true">読み込み中…</p>
 
         <div class="grid grid-3" data-office-list></div>
 
-        <p class="review-note">💬 口コミは、実際に取引した企業から寄せられた内容を運営（行政書士 中浜大志）が確認したうえで掲載しています。事業所を「安い外注先」ではなく、良い仕事を一緒につくるパートナーとして紹介しています。</p>
+        <p class="review-note"><strong>※ 本サイトは初稿デモです。掲載中の口コミはすべてサンプル（架空）です。</strong> 実運用では、実際に取引した企業から寄せられた内容を運営（行政書士 中浜大志）が確認したうえで掲載します。事業所を「安い外注先」ではなく、良い仕事を一緒につくるパートナーとして紹介します。</p>
       </div>
     </section>
 

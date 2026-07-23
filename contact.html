@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>まず相談する（登録不要）｜つなぎ手（Tsunagite）</title>
+  <meta name="description" content="登録の前に、まずは相談だけでもOK。就労継続支援B型事業所への発注、事業所としての受注について、行政書士がお話を伺います。相談は無料・無理な営業はしません。">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🤝</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="contact">
+  <header data-header></header>
+
+  <main id="main">
+    <section class="section section--tight section--alt">
+      <div class="container container--narrow">
+        <span class="eyebrow">まず相談する</span>
+        <h1 class="section-title" style="margin-bottom:var(--sp-2)">登録の前に、話すだけでも大丈夫です。</h1>
+        <p class="section-lead">「うちの作業を頼めるのか」「事業所として何が受けられるのか」——まだ固まっていなくても大丈夫。行政書士（中浜大志）がお話を伺い、制度のことも含めてご案内します。</p>
+        <div class="grid grid-3" style="margin-top:var(--sp-4);gap:var(--sp-3)">
+          <div class="feature" style="display:flex;gap:var(--sp-2);align-items:center"><span aria-hidden="true" style="font-size:1.3rem">💬</span><p style="margin:0;font-size:var(--fs-sm)"><strong>相談は無料</strong>・登録不要</p></div>
+          <div class="feature" style="display:flex;gap:var(--sp-2);align-items:center"><span aria-hidden="true" style="font-size:1.3rem">🙅</span><p style="margin:0;font-size:var(--fs-sm)"><strong>無理な営業はしません</strong></p></div>
+          <div class="feature" style="display:flex;gap:var(--sp-2);align-items:center"><span aria-hidden="true" style="font-size:1.3rem">⚖️</span><p style="margin:0;font-size:var(--fs-sm)">行政書士が<strong>直接対応</strong></p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="container container--narrow" data-contact-wrap>
+        <form id="contact-form" class="form-card" novalidate>
+          <div class="field">
+            <label for="ct-role">お立場<span class="opt">任意</span></label>
+            <select class="select" id="ct-role" name="role">
+              <option value="仕事を依頼したい企業">仕事を依頼したい企業</option>
+              <option value="仕事を受けたいB型事業所">仕事を受けたいB型事業所</option>
+              <option value="支援機関・自治体">支援機関・自治体</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="ct-name">お名前<span class="req">必須</span></label>
+              <input class="input" id="ct-name" name="name" required placeholder="例）中村 悠士">
+            </div>
+            <div class="field">
+              <label for="ct-org">会社名・事業所名<span class="opt">任意</span></label>
+              <input class="input" id="ct-org" name="org" placeholder="例）株式会社◯◯ ／ B型事業所 ◯◯">
+            </div>
+          </div>
+          <div class="field">
+            <label for="ct-contact">連絡先（メール／電話）<span class="req">必須</span></label>
+            <input class="input" id="ct-contact" name="contact" required placeholder="例）info@example.co.jp / 06-0000-0000">
+            <p class="field__help">ご都合のよい連絡方法・時間帯があれば、下の相談内容にお書きください。</p>
+          </div>
+          <div class="field">
+            <label for="ct-message">相談内容<span class="opt">任意</span></label>
+            <textarea class="textarea" id="ct-message" name="message" placeholder="お願いしたい・受けられそうな作業、数量や時期の目安、気になっていること。ざっくりで大丈夫です。"></textarea>
+          </div>
+          <p class="proto-note">※ ご入力内容は運営（行政書士 中浜大志）が確認し、折り返しご連絡します。個人情報の取り扱いは<a href="privacy.html">プライバシーポリシー</a>をご確認ください。</p>
+          <div class="btn-row">
+            <button class="btn btn--primary btn--lg" type="submit">この内容で相談する</button>
+            <a class="btn btn--ghost" href="index.html">トップへ戻る</a>
+          </div>
+        </form>
+
+        <div class="notice" style="margin-top:var(--sp-5)">
+          <strong>お急ぎの方・お電話がよい方へ</strong><br>
+          メール <a href="mailto:info@example.jp">info@example.jp</a>（仮）／ TEL 06-0000-0000（仮・平日10:00–18:00）でも承ります。
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer data-footer></footer>
+
+  <script src="js/seed.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

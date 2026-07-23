@@ -400,6 +400,17 @@
 };
   OFFICES.forEach(function (o) { if (DESIRED_PRICE[o.id]) o.desiredPrice = DESIRED_PRICE[o.id]; });
 
+  /* ------------------------------ 対応カテゴリ（診断のマッチングは明示タグで行う＝誤マッチ防止） */
+  var OFFICE_CATEGORIES = {
+    "office-001": ["コーヒー豆の仕分け・焙煎補助・パッキング", "軽作業"],
+    "office-002": ["ネイルチップの制作・装飾", "軽作業"],
+    "office-003": ["水耕栽培・農作業"],
+    "office-004": ["縫製・裁縫、手工芸・クラフト"],
+    "office-005": ["軽作業", "印刷・DM・ポスティング準備"],
+    "office-006": ["食品加工・製造補助", "軽作業"]
+  };
+  OFFICES.forEach(function (o) { if (OFFICE_CATEGORIES[o.id]) o.categories = OFFICE_CATEGORIES[o.id]; });
+
   window.TW_SEED = {
     jobs: JOBS,
     companies: COMPANIES,

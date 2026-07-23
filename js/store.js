@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  var NS = 'tw:v2:';
+  var NS = 'tw:v3:';
   var KEYS = {
     jobs: NS + 'jobs',
     companies: NS + 'companies',

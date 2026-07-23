@@ -161,14 +161,14 @@
           '<a href="shindan.html">かんたん診断</a>' +
           '<a href="post-job.html">仕事を依頼する</a>' +
           '<a href="guide.html">ご利用の流れ</a>' +
-          '<a href="register.html">登録する</a>' +
+          '<a href="contact.html">まず相談する</a>' +
         '</nav>' +
         '<div class="site-footer__meta">' +
           '<p class="site-footer__contact"><strong>お問い合わせ</strong><br>' +
             '<a href="mailto:info@example.jp">info@example.jp</a>（仮）<br>' +
             'TEL 06-0000-0000（仮・平日10:00–18:00）</p>' +
-          '<p class="proto-note">まずは相談だけでもお気軽に。無理な営業はいたしません。</p>' +
-          '<p class="site-footer__mini"><a href="#" aria-disabled="true">プライバシーポリシー（準備中）</a>' +
+          '<p class="proto-note"><a href="contact.html" style="color:#fff;font-weight:700">まずは相談する（登録不要）→</a></p>' +
+          '<p class="site-footer__mini"><a href="privacy.html">プライバシーポリシー</a>' +
             '　<a href="admin.html">運営者用</a></p>' +
         '</div>' +
       '</div>' +
