@@ -67,9 +67,9 @@
   }
 
   var NAV = [
-    { href: 'index.html', label: 'ホーム', page: 'home' },
     { href: 'jobs.html', label: 'お仕事をさがす', page: 'jobs' },
-    { href: 'post-job.html', label: '仕事を依頼する', page: 'post-job' },
+    { href: 'offices.html', label: '事業所をさがす', page: 'offices' },
+    { href: 'shindan.html', label: 'かんたん診断', page: 'shindan' },
     { href: 'guide.html', label: 'ご利用の流れ', page: 'guide' },
     { href: 'register.html', label: '登録', page: 'register' }
   ];
@@ -157,6 +157,8 @@
         '</div>' +
         '<nav class="site-footer__nav" aria-label="フッターメニュー">' +
           '<a href="jobs.html">お仕事をさがす</a>' +
+          '<a href="offices.html">事業所をさがす</a>' +
+          '<a href="shindan.html">かんたん診断</a>' +
           '<a href="post-job.html">仕事を依頼する</a>' +
           '<a href="guide.html">ご利用の流れ</a>' +
           '<a href="register.html">登録する</a>' +

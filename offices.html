@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>事業所をさがす｜つなぎ手（Tsunagite）</title>
+  <meta name="description" content="就労継続支援B型事業所のディレクトリ。得意な作業・設備・受注実績・企業からの口コミで、仕事を頼めるパートナー事業所を探せます。">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🤝</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="offices">
+  <header data-header></header>
+
+  <main id="main">
+    <section class="section section--tight section--alt">
+      <div class="container">
+        <span class="eyebrow">事業所をさがす</span>
+        <h1 class="section-title" style="margin-bottom:var(--sp-2)">仕事を頼める、パートナー事業所</h1>
+        <p class="section-lead" style="max-width:760px">得意な作業・設備・これまでの実績、そして実際に取引した企業からの口コミで、貴社に合う就労継続支援B型事業所を探せます。気になる事業所には、運営（行政書士）経由で気軽に相談できます。</p>
+      </div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="container stack">
+        <div class="filterbar">
+          <div class="field search" style="flex:1 1 260px">
+            <label class="sr-only" for="office-search">キーワードで探す</label>
+            <input class="input" id="office-search" type="search" placeholder="🔍 キーワード（例：コーヒー、縫製、検品）" data-office-search>
+          </div>
+          <div class="field">
+            <label class="sr-only" for="office-area">エリア</label>
+            <select class="select" id="office-area" data-office-area></select>
+          </div>
+        </div>
+
+        <p class="result-count" data-office-count>読み込み中…</p>
+
+        <div class="grid grid-3" data-office-list></div>
+
+        <p class="review-note">💬 口コミは、実際に取引した企業から寄せられた内容を運営（行政書士 中浜大志）が確認したうえで掲載しています。事業所を「安い外注先」ではなく、良い仕事を一緒につくるパートナーとして紹介しています。</p>
+      </div>
+    </section>
+
+    <section class="section section--tight section--alt">
+      <div class="container container--narrow center">
+        <h2 style="font-size:var(--fs-lg)">どの事業所が合うか分からないときは</h2>
+        <p class="muted">かんたん診断で「どんな作業を頼めるか」から探すこともできます。もちろん、運営に直接相談いただいてもOKです。</p>
+        <div class="btn-row" style="justify-content:center">
+          <a class="btn btn--primary" href="shindan.html">かんたん診断をする</a>
+          <a class="btn btn--ghost" href="post-job.html">仕事の内容から相談する</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer data-footer></footer>
+
+  <script src="js/seed.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

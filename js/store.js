@@ -11,12 +11,13 @@
 (function () {
   'use strict';
 
-  var NS = 'tw:v1:';
+  var NS = 'tw:v2:';
   var KEYS = {
     jobs: NS + 'jobs',
     companies: NS + 'companies',
     offices: NS + 'offices',
     applications: NS + 'applications',
+    reviews: NS + 'reviews',
     seeded: NS + 'seeded',
     role: NS + 'role'
   };
@@ -56,6 +57,7 @@
     ok = write(KEYS.companies, (seed.companies || []).slice()) && ok;
     ok = write(KEYS.offices, (seed.offices || []).slice()) && ok;
     ok = write(KEYS.applications, (seed.applications || []).slice()) && ok;
+    ok = write(KEYS.reviews, (seed.reviews || []).slice()) && ok;
     if (ok) write(KEYS.seeded, true);
   }
 
@@ -129,6 +131,41 @@
     return write(KEYS.offices, list) ? o : false;
   }
 
+  /* ---------- Reviews (企業→事業所の口コミ、運営承認制) ---------- */
+  function getReviews() { return read(KEYS.reviews, []); }
+  function reviewsForOffice(officeId, publishedOnly) {
+    return getReviews().filter(function (r) {
+      if (r.officeId !== officeId) return false;
+      return publishedOnly === false ? true : r.status === '掲載中';
+    });
+  }
+  // 平均★。publishedのみ対象。口コミ0件なら null。
+  function ratingForOffice(officeId) {
+    var list = reviewsForOffice(officeId, true);
+    if (!list.length) return null;
+    var sum = list.reduce(function (a, r) { return a + (Number(r.rating) || 0); }, 0);
+    return { avg: Math.round((sum / list.length) * 10) / 10, count: list.length };
+  }
+  function addReview(rev) {
+    var list = getReviews();
+    rev.id = rev.id || uid('rev');
+    rev.createdAt = rev.createdAt || new Date().toISOString();
+    // 福祉領域につき口コミは運営（行政書士）の確認後に掲載する
+    rev.status = rev.status || '承認待ち';
+    list.unshift(rev);
+    return write(KEYS.reviews, list) ? rev : false;
+  }
+  function updateReview(id, patch) {
+    var list = getReviews();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) {
+        list[i] = Object.assign({}, list[i], patch);
+        return write(KEYS.reviews, list) ? list[i] : false;
+      }
+    }
+    return null;
+  }
+
   /* ---------- Demo role (企業 / 事業所 / 運営) ---------- */
   function getRole() { return read(KEYS.role, 'guest'); }
   function setRole(r) { write(KEYS.role, r); }
@@ -159,6 +196,11 @@
     getOffices: getOffices,
     getOffice: getOffice,
     addOffice: addOffice,
+    getReviews: getReviews,
+    reviewsForOffice: reviewsForOffice,
+    ratingForOffice: ratingForOffice,
+    addReview: addReview,
+    updateReview: updateReview,
     getRole: getRole,
     setRole: setRole,
     resetAll: resetAll,

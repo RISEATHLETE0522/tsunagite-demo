@@ -32,6 +32,50 @@
     return '🧰';
   }
 
+  /* ---------- stars (★評価) ---------- */
+  function starsHtml(avg, count, large) {
+    if (avg == null) {
+      return '<span class="stars' + (large ? ' stars--lg' : '') + '"><span class="stars__count">口コミはまだありません</span></span>';
+    }
+    var full = Math.round(avg);
+    var glyphs = '';
+    for (var i = 1; i <= 5; i++) {
+      glyphs += i <= full ? '★' : '<span class="dim">★</span>';
+    }
+    return '<span class="stars' + (large ? ' stars--lg' : '') + '" role="img" aria-label="5点満点中' + avg + '点（' + count + '件の口コミ）">' +
+      '<span class="stars__glyphs" aria-hidden="true">' + glyphs + '</span>' +
+      '<span class="stars__num">' + avg.toFixed(1) + '</span>' +
+      '<span class="stars__count">(' + count + '件)</span></span>';
+  }
+
+  /* ---------- category ⇔ office matching (診断・関連表示用の簡易キーワード対応) ---------- */
+  var CATEGORY_KEYWORDS = {
+    '軽作業': ['封入', 'シール', '検品', 'セット組み', '袋詰め', '梱包', '仕分け'],
+    '食品加工・製造補助': ['菓子', '食品', '個包装', '製菓', '加工', '衛生'],
+    'コーヒー豆の仕分け・焙煎補助・パッキング': ['コーヒー', '焙煎', 'ドリップ', 'ハンドピック'],
+    '縫製・裁縫、手工芸・クラフト': ['縫製', 'ミシン', '刺繍', '布', '手縫い'],
+    '水耕栽培・農作業': ['水耕', '農', '収穫', 'ハウス'],
+    'データ入力・事務補助': ['データ', 'PC', '入力', '事務'],
+    'ネイルチップの制作・装飾': ['ネイル', 'パーツ', '装飾'],
+    '清掃・リサイクル': ['清掃', 'リユース', 'リサイクル', '選別'],
+    '組立・部品加工': ['組立', '部品', '結束', '検査'],
+    '印刷・DM・ポスティング準備': ['DM', '封入', '折り', 'ラベル', '宛名']
+  };
+  function officesForCategory(catName) {
+    var kws = CATEGORY_KEYWORDS[catName] || [catName];
+    return store.getOffices().filter(function (o) {
+      var hay = [(o.strengths || []).join(' '), (o.equipment || []).join(' '), o.pastWork || ''].join(' ');
+      return kws.some(function (k) { return hay.indexOf(k) !== -1; });
+    });
+  }
+  function officeIcon(o) {
+    var hay = (o.strengths || []).join(' ');
+    for (var i = 0; i < KEYWORD_ICONS.length; i++) {
+      if (hay.indexOf(KEYWORD_ICONS[i][0]) !== -1) return KEYWORD_ICONS[i][1];
+    }
+    return '🌿';
+  }
+
   /* ---------------------------------------------------- boot */
   function boot() {
     store.seedIfNeeded();
@@ -84,6 +128,13 @@
       host.innerHTML = feat.map(jobCardHtml).join('') ||
         '<p class="muted">現在募集中のお仕事はありません。新しいお仕事の掲載をお待ちください。</p>';
       wireJobCards(host);
+    }
+
+    // featured offices (first 3)
+    var offHost = document.querySelector('[data-featured-offices]');
+    if (offHost) {
+      offHost.innerHTML = store.getOffices().slice(0, 3).map(officeCardHtml).join('');
+      wireOfficeCards(offHost);
     }
   }
 
@@ -228,6 +279,7 @@
           row('事業所に求めること', j.requirements) +
           row('このお仕事の魅力', j.appeal) +
           row('募集期限', j.deadline) +
+          row('トライアル発注', j.trial ? '小ロットのお試し発注からスタートできます' : '') +
         '</dl>' +
         '<p class="proto-note">※ 掲載の金額はデモ用の想定値です（実際の相場・工賃を示すものではありません）。工賃・費用は事業所の技能・品質に見合う適正な条件で個別に協議します。</p>' +
         ((j.tags && j.tags.length) ? '<div class="tag-row">' + j.tags.map(function (t) { return '<span class="chip">#' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
@@ -292,6 +344,347 @@
     ui.toast('送信しました。運営から折り返しご連絡します。', 'success');
   }
 
+  /* ==================================================== OFFICES directory */
+  var officeState = { q: '', area: 'all' };
+
+  function initOffices() {
+    var offices = store.getOffices();
+
+    var areaSel = document.querySelector('[data-office-area]');
+    if (areaSel) {
+      var areas = uniq(offices.map(function (o) { return (o.area || '').split('府')[0].split('県')[0] + (/(府|県)/.test(o.area || '') ? (o.area.indexOf('府') !== -1 ? '府' : '県') : ''); }));
+      areaSel.innerHTML = '<option value="all">エリアすべて</option>' +
+        areas.map(function (a) { return '<option value="' + esc(a) + '">' + esc(a) + '</option>'; }).join('');
+      areaSel.addEventListener('change', function () { officeState.area = areaSel.value; renderOfficeList(); });
+    }
+    var search = document.querySelector('[data-office-search]');
+    if (search) {
+      search.addEventListener('input', debounce(function () { officeState.q = search.value.trim(); renderOfficeList(); }, 160));
+    }
+
+    renderOfficeList();
+
+    var deep = ui.getParam('id');
+    if (deep && store.getOffice(deep)) openOfficeModal(deep);
+  }
+
+  function filteredOffices() {
+    var q = officeState.q.toLowerCase();
+    return store.getOffices().filter(function (o) {
+      if (officeState.area !== 'all' && (o.area || '').indexOf(officeState.area) === -1) return false;
+      if (q) {
+        var hay = [o.name, o.area, (o.strengths || []).join(' '), (o.equipment || []).join(' '), o.pastWork].join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderOfficeList() {
+    var host = document.querySelector('[data-office-list]');
+    if (!host) return;
+    var list = filteredOffices();
+    var count = document.querySelector('[data-office-count]');
+    if (count) count.textContent = list.length + '件の事業所';
+    if (!list.length) {
+      host.innerHTML = '<div class="empty"><div class="empty__ico">🔍</div><p>条件に合う事業所が見つかりませんでした。<br>キーワードを変えてお試しください。</p></div>';
+      return;
+    }
+    host.innerHTML = list.map(officeCardHtml).join('');
+    wireOfficeCards(host);
+  }
+
+  function officeCardHtml(o) {
+    var rating = store.ratingForOffice(o.id);
+    var chips = (o.strengths || []).slice(0, 3).map(function (s) { return '<span class="chip">' + esc(s) + '</span>'; }).join('');
+    return '' +
+      '<article class="card card--link office-card">' +
+        '<div class="office-card__photo" aria-hidden="true">' + officeIcon(o) + '</div>' +
+        '<h3 class="office-card__name"><a class="stretched-link" href="offices.html?id=' + encodeURIComponent(o.id) + '" data-office="' + esc(o.id) + '">' + esc(o.name) + '</a></h3>' +
+        '<div class="office-card__area">' + esc(o.area || '') + '｜' + esc(o.capacity || '') + '</div>' +
+        starsHtml(rating && rating.avg, rating && rating.count) +
+        '<div class="tag-row">' + chips + '</div>' +
+        '<p class="office-card__past">' + esc(o.pastWork || '') + '</p>' +
+      '</article>';
+  }
+
+  function wireOfficeCards(host) {
+    host.querySelectorAll('.stretched-link[data-office]').forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        openOfficeModal(link.getAttribute('data-office'));
+      });
+    });
+  }
+
+  /* ---------- office detail modal (プロフィール + 口コミ + 相談) ---------- */
+  function openOfficeModal(id) {
+    var o = store.getOffice(id);
+    if (!o) return;
+    var rating = store.ratingForOffice(id);
+    var reviews = store.reviewsForOffice(id, true);
+
+    var reviewList = reviews.length
+      ? reviews.map(reviewHtml).join('')
+      : '<p class="muted" style="font-size:var(--fs-sm)">この事業所への口コミはまだありません。取引後にぜひ最初の声をお寄せください。</p>';
+
+    var body = '' +
+      '<div class="stack">' +
+        '<div style="display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap">' +
+          '<span style="font-size:2rem" aria-hidden="true">' + officeIcon(o) + '</span>' +
+          starsHtml(rating && rating.avg, rating && rating.count, true) +
+        '</div>' +
+        '<p class="muted" style="margin:0">' + esc(o.area || '') + '｜' + esc(o.capacity || '') + '</p>' +
+        '<dl class="detail-list">' +
+          row('得意な作業', (o.strengths || []).join('、')) +
+          row('設備・環境', (o.equipment || []).join('、')) +
+          row('受注実績', o.pastWork) +
+          row('メンバーの雰囲気', o.users) +
+          row('希望単価の目安', o.desiredPrice) +
+        '</dl>' +
+        '<hr class="divider">' +
+        '<h3 style="font-size:var(--fs-md)">💬 企業からの口コミ</h3>' +
+        '<p class="review-note">口コミは、実際に取引した企業から寄せられた内容を運営（行政書士 中浜大志）が確認したうえで掲載しています。</p>' +
+        '<div>' + reviewList + '</div>' +
+        '<div class="btn-row"><button class="btn btn--ghost btn--sm" type="button" data-open-review>✏️ 口コミを書く（取引済みの企業の方）</button></div>' +
+        '<div data-review-form-slot></div>' +
+        '<hr class="divider">' +
+        '<h3 style="font-size:var(--fs-md)">この事業所に仕事の相談をする</h3>' +
+        '<p class="proto-note">送信すると運営（行政書士 中浜大志）が内容を確認し、事業所との橋渡し・条件整理を行います。連絡先が直接公開されることはありません。</p>' +
+        inquiryFormHtml(o) +
+      '</div>';
+
+    openModal(o.name, body);
+
+    var form = document.getElementById('inquiry-form');
+    if (form) form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      handleInquiry(form, o);
+    });
+    var openBtn = document.querySelector('[data-open-review]');
+    if (openBtn) openBtn.addEventListener('click', function () {
+      renderReviewForm(o);
+      openBtn.disabled = true;
+    });
+  }
+
+  function reviewHtml(r) {
+    var reply = r.reply
+      ? '<div class="review__reply"><strong>事業所からの返信:</strong> ' + esc(r.reply) + '</div>'
+      : '';
+    return '<div class="review">' +
+      '<div class="review__head">' + starsHtml(Number(r.rating), 1).replace(/\(1件\)/, '') +
+        '<span class="review__company">' + esc(r.companyName) + '</span>' +
+        '<span class="review__meta">' + esc(r.workType || '') + (r.date ? '｜' + esc(r.date) : '') + '</span></div>' +
+      (r.title ? '<p class="review__title">' + esc(r.title) + '</p>' : '') +
+      '<p class="review__body">' + ui.nl2br(r.body || '') + '</p>' + reply +
+      '</div>';
+  }
+
+  function renderReviewForm(o) {
+    var slot = document.querySelector('[data-review-form-slot]');
+    if (!slot) return;
+    slot.innerHTML = '' +
+      '<form id="review-form" class="card" novalidate style="margin-top:var(--sp-3)">' +
+        '<div class="field-grid">' +
+          '<div class="field"><label for="rv-company">会社名<span class="req">必須</span></label>' +
+            '<input class="input" id="rv-company" name="companyName" required placeholder="例）株式会社◯◯"></div>' +
+          '<div class="field"><label for="rv-rating">評価<span class="req">必須</span></label>' +
+            '<select class="select" id="rv-rating" name="rating">' +
+              '<option value="5">★★★★★（5）とても良かった</option>' +
+              '<option value="4">★★★★（4）良かった</option>' +
+              '<option value="3">★★★（3）ふつう</option>' +
+              '<option value="2">★★（2）改善を期待</option>' +
+              '<option value="1">★（1）課題が多かった</option>' +
+            '</select></div>' +
+        '</div>' +
+        '<div class="field"><label for="rv-work">依頼した作業<span class="opt">任意</span></label>' +
+          '<input class="input" id="rv-work" name="workType" placeholder="例）ドリップバッグの袋詰め"></div>' +
+        '<div class="field"><label for="rv-body">口コミ本文<span class="req">必須</span></label>' +
+          '<textarea class="textarea" id="rv-body" name="body" required placeholder="品質・納期・コミュニケーションなど、これから依頼する企業の参考になる具体的な内容をお書きください。"></textarea></div>' +
+        '<p class="proto-note">※ 誹謗中傷や個人を特定する内容は掲載できません。運営の確認後に掲載されます。</p>' +
+        '<button class="btn btn--primary" type="submit">口コミを送信する</button>' +
+      '</form>';
+    var form = document.getElementById('review-form');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!requireFields(form, ['companyName', 'body'])) { ui.toast('未入力の必須項目があります', 'error'); return; }
+      var f = form.elements;
+      var saved = store.addReview({
+        officeId: o.id,
+        officeName: o.name,
+        companyName: f.companyName.value.trim(),
+        rating: parseInt(f.rating.value, 10),
+        workType: f.workType.value.trim(),
+        body: f.body.value.trim(),
+        date: new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0')
+      });
+      if (!saved) { ui.toast('保存に失敗しました。もう一度お試しください。', 'error'); return; }
+      slot.innerHTML = '<div class="notice">口コミを受け付けました。<strong>運営の確認後に掲載</strong>されます。ありがとうございました。</div>';
+    });
+  }
+
+  function inquiryFormHtml(o) {
+    return '' +
+      '<form id="inquiry-form" novalidate>' +
+        '<div class="field-grid">' +
+          '<div class="field"><label for="iq-company">会社名<span class="req">必須</span></label>' +
+            '<input class="input" id="iq-company" name="companyName" required placeholder="例）株式会社◯◯"></div>' +
+          '<div class="field"><label for="iq-person">ご担当者名<span class="req">必須</span></label>' +
+            '<input class="input" id="iq-person" name="person" required placeholder="例）中村 悠士"></div>' +
+        '</div>' +
+        '<div class="field"><label for="iq-contact">連絡先（メール／電話）<span class="req">必須</span></label>' +
+          '<input class="input" id="iq-contact" name="contact" required placeholder="例）info@example.co.jp / 06-0000-0000"></div>' +
+        '<div class="field"><label for="iq-msg">相談したい内容<span class="opt">任意</span></label>' +
+          '<textarea class="textarea" id="iq-msg" name="message" placeholder="お願いしたい作業、数量、時期など。まだ固まっていなくても大丈夫です。"></textarea></div>' +
+        '<label class="check" style="margin-bottom:var(--sp-4)"><input type="checkbox" name="trial" checked>' +
+          '<span>まずは小ロットの<strong>トライアル発注</strong>から相談したい</span></label>' +
+        '<div class="btn-row"><button class="btn btn--primary btn--lg" type="submit">この内容で相談する</button>' +
+          '<button class="btn btn--ghost" type="button" data-modal-close>キャンセル</button></div>' +
+      '</form>';
+  }
+
+  function handleInquiry(form, o) {
+    var f = form.elements;
+    if (!requireFields(form, ['companyName', 'person', 'contact'])) {
+      ui.toast('未入力の必須項目があります', 'error');
+      return;
+    }
+    var saved = store.addApplication({
+      type: '事業所相談',
+      jobId: null,
+      jobTitle: '（事業所への相談）',
+      officeId: o.id,
+      officeName: o.name,
+      companyName: f.companyName.value.trim(),
+      person: f.person.value.trim(),
+      contact: f.contact.value.trim(),
+      trial: !!(f.trial && f.trial.checked),
+      message: f.message.value.trim()
+    });
+    if (!saved) {
+      ui.toast('保存に失敗しました。ブラウザの設定をご確認のうえ、もう一度お試しください。', 'error');
+      return;
+    }
+    closeModal();
+    ui.toast('相談を送信しました。運営から折り返しご連絡します。', 'success');
+  }
+
+  /* ==================================================== SHINDAN (かんたん診断) */
+  function initShindan() {
+    var diag = window.TW_DIAG;
+    var host = document.querySelector('[data-diag]');
+    if (!host || !diag) return;
+
+    var tabs = document.querySelector('[data-diag-tabs]');
+    var current = ui.getParam('as') === 'office' ? 'office' : 'company';
+
+    function selectFlow(key) {
+      current = key;
+      if (tabs) {
+        [].slice.call(tabs.querySelectorAll('button')).forEach(function (b) {
+          b.setAttribute('aria-selected', b.getAttribute('data-flow') === key ? 'true' : 'false');
+        });
+      }
+      startFlow();
+    }
+    if (tabs) {
+      tabs.addEventListener('click', function (e) {
+        var b = e.target.closest('button');
+        if (b) selectFlow(b.getAttribute('data-flow'));
+      });
+    }
+
+    var answers = [];
+    function startFlow() {
+      answers = [];
+      renderQuestion(0);
+    }
+
+    function renderQuestion(idx) {
+      var flow = diag[current];
+      var total = flow.questions.length;
+      if (idx >= total) { renderResult(); return; }
+      var q = flow.questions[idx];
+      var progress = '';
+      for (var i = 0; i < total; i++) {
+        progress += '<span class="' + (i < idx ? 'is-done' : '') + '"></span>';
+      }
+      host.innerHTML = '' +
+        '<div class="diag">' +
+          '<p class="muted" style="font-size:var(--fs-sm)">' + esc(flow.title) + '（' + (idx + 1) + '/' + total + '）</p>' +
+          '<div class="diag__progress" aria-hidden="true">' + progress + '</div>' +
+          '<h2 class="diag__q">' + esc(q.q) + '</h2>' +
+          '<div class="diag__opts">' +
+            q.options.map(function (op, i2) {
+              return '<button class="diag-opt" type="button" data-opt="' + i2 + '">' + esc(op.label) + '</button>';
+            }).join('') +
+          '</div>' +
+          (idx > 0 ? '<button class="btn btn--ghost btn--sm diag__back" type="button" data-back>← ひとつ戻る</button>' : '') +
+        '</div>';
+      host.querySelectorAll('.diag-opt').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          answers[idx] = q.options[parseInt(btn.getAttribute('data-opt'), 10)];
+          renderQuestion(idx + 1);
+        });
+      });
+      var back = host.querySelector('[data-back]');
+      if (back) back.addEventListener('click', function () { renderQuestion(idx - 1); });
+    }
+
+    function renderResult() {
+      var flow = diag[current];
+      // カテゴリ得点を集計
+      var score = {};
+      answers.forEach(function (op) {
+        (op && op.cats || []).forEach(function (c) { score[c] = (score[c] || 0) + 1; });
+      });
+      var ranked = Object.keys(score).sort(function (a, b) { return score[b] - score[a]; }).slice(0, 3);
+      var catInfo = {};
+      ((window.TW_COPY && window.TW_COPY.categories) || []).forEach(function (c) { catInfo[c.name] = c; });
+
+      var catCards = ranked.length ? ranked.map(function (c, i) {
+        var info = catInfo[c] || {};
+        var extra = '';
+        if (current === 'company') {
+          var offices = officesForCategory(c).slice(0, 2);
+          if (offices.length) {
+            extra = '<p style="margin:.4rem 0 0;font-size:var(--fs-xs)">この分野が得意な事業所: ' +
+              offices.map(function (o) { return '<a href="offices.html?id=' + encodeURIComponent(o.id) + '">' + esc(o.name) + '</a>'; }).join('、') + '</p>';
+          } else {
+            extra = '<p style="margin:.4rem 0 0;font-size:var(--fs-xs)" class="muted">合う事業所は運営がお探しします。まずはご相談ください。</p>';
+          }
+        } else {
+          var jobs = store.getJobs().filter(function (j) { return j.category === c && j.status === '募集中'; }).slice(0, 2);
+          if (jobs.length) {
+            extra = '<p style="margin:.4rem 0 0;font-size:var(--fs-xs)">いま募集中のお仕事: ' +
+              jobs.map(function (j) { return '<a href="jobs.html?id=' + encodeURIComponent(j.id) + '">' + esc(j.title) + '</a>'; }).join(' ／ ') + '</p>';
+          }
+        }
+        return '<div class="diag-result__cat"><span class="ico" aria-hidden="true">' + catIcon(c) + '</span>' +
+          '<div><div class="diag-result__rank">おすすめ' + (i + 1) + '</div><strong>' + esc(c) + '</strong>' +
+          '<p style="margin:.2rem 0 0;font-size:var(--fs-sm);color:var(--c-muted)">' + esc(info.examples || '') + '</p>' + extra + '</div></div>';
+      }).join('') : '<p class="muted">回答からは特定の分野に絞り込めませんでした。運営が直接ご相談を伺います。</p>';
+
+      var ctas = current === 'company'
+        ? '<a class="btn btn--primary btn--lg" href="post-job.html">この内容で仕事を依頼する</a><a class="btn btn--outline" href="offices.html">事業所をさがす</a>'
+        : '<a class="btn btn--primary btn--lg" href="register.html?as=office">事業所として登録する</a><a class="btn btn--outline" href="jobs.html">お仕事をさがす</a>';
+
+      host.innerHTML = '' +
+        '<div class="diag stack">' +
+          '<span class="eyebrow">診断結果</span>' +
+          '<p class="lead">' + esc(flow.resultLead) + '</p>' +
+          '<div class="stack">' + catCards + '</div>' +
+          '<div class="btn-row">' + ctas + '</div>' +
+          '<button class="btn btn--ghost btn--sm" type="button" data-restart>もう一度診断する</button>' +
+          '<p class="proto-note">※ この診断は目安です。実際のマッチングは運営（行政書士）が体制・条件を確認したうえでご提案します。</p>' +
+        '</div>';
+      host.querySelector('[data-restart]').addEventListener('click', startFlow);
+    }
+
+    selectFlow(current);
+  }
+
   /* ==================================================== POST JOB */
   function initPostJob() {
     var form = document.getElementById('post-job-form');
@@ -326,6 +719,7 @@
         appeal: f.appeal.value.trim(),
         deadline: f.deadline.value.trim() || '随時',
         description: f.description.value.trim(),
+        trial: !!(f.trial && f.trial.checked),
         tags: splitTags(f.tags.value)
       });
       if (!job) { ui.toast('保存に失敗しました。ブラウザの設定をご確認のうえ、もう一度お試しください。', 'error'); return; }
@@ -504,10 +898,18 @@
         appHost.innerHTML = '<tr><td colspan="6" class="muted">まだ応募・問い合わせはありません。</td></tr>';
       } else {
         appHost.innerHTML = apps.map(function (a) {
+          var isInquiry = a.type === '事業所相談';
+          // 応募=事業所→企業案件 / 相談=企業→事業所 で送信者・宛先が逆になる
+          var fromCell = isInquiry
+            ? '<strong>' + esc(a.companyName) + '</strong><br><span class="muted">' + esc(a.person) + '（企業）</span>'
+            : '<strong>' + esc(a.officeName) + '</strong><br><span class="muted">' + esc(a.person) + '（事業所）</span>';
+          var targetCell = isInquiry
+            ? '相談先: ' + esc(a.officeName) + (a.trial ? '<br><span class="chip">トライアル希望</span>' : '')
+            : esc(a.jobTitle) + '<br><span class="muted" style="font-size:var(--fs-xs)">' + esc(a.companyName) + '</span>';
           return '<tr>' +
             '<td>' + esc(ui.formatDate(a.createdAt)) + '<br><span class="muted" style="font-size:var(--fs-xs)">' + esc(ui.relTime(a.createdAt)) + '</span></td>' +
-            '<td><strong>' + esc(a.officeName) + '</strong><br><span class="muted">' + esc(a.person) + '</span></td>' +
-            '<td>' + esc(a.jobTitle) + '<br><span class="muted" style="font-size:var(--fs-xs)">' + esc(a.companyName) + '</span></td>' +
+            '<td>' + fromCell + '</td>' +
+            '<td>' + targetCell + '</td>' +
             '<td><span class="chip">' + esc(a.type) + '</span></td>' +
             '<td>' + esc(a.contact) + (a.message ? '<br><span class="muted" style="font-size:var(--fs-xs)">' + esc(a.message) + '</span>' : '') + '</td>' +
             '<td>' + appStatusSelect(a) + '</td>' +
@@ -545,6 +947,38 @@
       });
     }
 
+    // reviews moderation queue
+    var revHost = document.querySelector('[data-admin-reviews]');
+    if (revHost) {
+      var revs = store.getReviews();
+      var pendingCount = revs.filter(function (r) { return r.status === '承認待ち'; }).length;
+      var revCountEl = document.querySelector('[data-review-pending]');
+      if (revCountEl) revCountEl.textContent = pendingCount ? '（承認待ち ' + pendingCount + '件）' : '';
+      if (!revs.length) {
+        revHost.innerHTML = '<tr><td colspan="6" class="muted">口コミはまだありません。</td></tr>';
+      } else {
+        revHost.innerHTML = revs.map(function (r) {
+          var officeName = r.officeName || (store.getOffice(r.officeId) || {}).name || r.officeId;
+          return '<tr>' +
+            '<td>' + esc(r.date || ui.formatDate(r.createdAt)) + '</td>' +
+            '<td><strong>' + esc(officeName) + '</strong></td>' +
+            '<td>' + esc(r.companyName) + '</td>' +
+            '<td>' + '★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 0))) + '</td>' +
+            '<td>' + (r.title ? '<strong>' + esc(r.title) + '</strong><br>' : '') +
+              '<span style="font-size:var(--fs-xs)">' + esc((r.body || '').slice(0, 80)) + ((r.body || '').length > 80 ? '…' : '') + '</span></td>' +
+            '<td>' + reviewStatusSelect(r) + '</td>' +
+            '</tr>';
+        }).join('');
+        revHost.querySelectorAll('select[data-review-status]').forEach(function (sel) {
+          sel.addEventListener('change', function () {
+            store.updateReview(sel.getAttribute('data-review-status'), { status: sel.value });
+            ui.toast('口コミのステータスを更新しました', 'success');
+            renderAdmin();
+          });
+        });
+      }
+    }
+
     // registrations
     var regHost = document.querySelector('[data-admin-regs]');
     if (regHost) {
@@ -567,6 +1001,11 @@
     var opts = ['募集中', '調整中', '成立'];
     return '<select class="select" data-job-status="' + esc(j.id) + '" style="min-width:110px">' +
       opts.map(function (o) { return '<option value="' + o + '"' + (j.status === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>';
+  }
+  function reviewStatusSelect(r) {
+    var opts = ['承認待ち', '掲載中', '非掲載'];
+    return '<select class="select" data-review-status="' + esc(r.id) + '" style="min-width:110px">' +
+      opts.map(function (o) { return '<option value="' + o + '"' + (r.status === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>';
   }
 
   /* ---------------------------------------------------- shared helpers */
@@ -686,6 +1125,8 @@
   var PAGES = {
     home: initHome,
     jobs: initJobs,
+    offices: initOffices,
+    shindan: initShindan,
     'post-job': initPostJob,
     register: initRegister,
     guide: initGuide,

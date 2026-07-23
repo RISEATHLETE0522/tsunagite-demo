@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>かんたん診断｜つなぎ手（Tsunagite）</title>
+  <meta name="description" content="いくつかの質問に答えるだけで、B型事業所にお願いできる作業（企業向け）や、受注できる仕事の分野（事業所向け）の目安が分かるかんたん診断。">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🤝</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="shindan">
+  <header data-header></header>
+
+  <main id="main">
+    <section class="section section--tight section--alt">
+      <div class="container container--narrow center">
+        <span class="eyebrow">かんたん診断</span>
+        <h1 class="section-title" style="margin-bottom:var(--sp-2)">ぴったりの仕事・頼み方を診断</h1>
+        <p class="section-lead">いくつかの質問に答えるだけ。企業の方は「どんな作業をお願いできるか」、事業所の方は「どんな仕事を受けられるか」の目安が分かります。登録不要・約1分です。</p>
+        <div class="tabs" data-diag-tabs role="group" aria-label="診断の種類" style="margin-top:var(--sp-4)">
+          <button data-flow="company" aria-selected="true">🏢 企業向け：発注診断</button>
+          <button data-flow="office" aria-selected="false">🌿 事業所向け：受注力診断</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container" data-diag>
+        <p class="center muted">診断を読み込んでいます…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer data-footer></footer>
+
+  <script src="js/seed.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
